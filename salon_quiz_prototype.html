@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>What's Your Skin Craving? | Glow Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #FAF7F2;
+  --warm: #F2EBE0;
+  --blush: #D4A89A;
+  --rose: #B87E72;
+  --deep: #2C1A16;
+  --navy: #1B2B4B;
+  --mid: #8A7070;
+  --gold: #C49A6C;
+  --white: #FFFFFF;
+  --text: #2C2022;
+}
+
+body {
+  background: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 15% 5%, rgba(212,168,154,.2) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 70% at 88% 92%, rgba(196,154,108,.15) 0%, transparent 50%),
+    radial-gradient(ellipse 50% 50% at 50% 50%, rgba(250,247,242,1) 0%, transparent 100%);
+  z-index: 0; pointer-events: none;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 660px; margin: 0 auto; padding: 0 22px 80px; }
+
+/* HEADER */
+header { text-align: center; padding: 52px 0 36px; }
+.brand { font-family: 'Cormorant Garamond', serif; font-size: 12px; letter-spacing: .45em; text-transform: uppercase; color: var(--gold); margin-bottom: 28px; }
+header h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(2rem, 6.5vw, 3.4rem); line-height: 1.12; color: var(--deep); margin-bottom: 16px; }
+header h1 em { font-style: italic; color: var(--rose); }
+header p { font-size: .88rem; color: var(--mid); line-height: 1.75; max-width: 460px; margin: 0 auto 28px; }
+.chip { display: inline-block; background: var(--warm); border: 1px solid rgba(184,126,114,.3); border-radius: 100px; padding: 6px 18px; font-size: .74rem; letter-spacing: .07em; color: var(--rose); }
+
+/* PROGRESS */
+.prog-wrap { height: 2.5px; background: var(--warm); border-radius: 3px; margin: 30px 0 8px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--blush), var(--gold)); border-radius: 3px; transition: width .55s cubic-bezier(.4,0,.2,1); width: 0%; }
+.prog-label { font-size: .72rem; color: var(--mid); text-align: right; margin-bottom: 28px; letter-spacing: .04em; }
+
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; animation: up .42s ease both; }
+@keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+/* QUESTION */
+.q-tag { font-family: 'Cormorant Garamond', serif; font-size: .8rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.q-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.35rem, 4.5vw, 1.9rem); font-weight: 400; color: var(--deep); line-height: 1.28; margin-bottom: 26px; }
+.opts { display: grid; gap: 11px; }
+.opt {
+  background: var(--white); border: 1.5px solid rgba(184,126,114,.18);
+  border-radius: 15px; padding: 15px 18px; cursor: pointer;
+  transition: all .2s ease; display: flex; align-items: flex-start; gap: 13px;
+}
+.opt:hover { border-color: var(--blush); background: var(--warm); transform: translateX(5px); }
+.opt.sel { border-color: var(--rose); background: rgba(212,168,154,.1); }
+.opt-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 1px; }
+.opt-body strong { display: block; font-size: .93rem; font-weight: 500; color: var(--deep); margin-bottom: 2px; }
+.opt-body span { font-size: .8rem; color: var(--mid); }
+
+/* NEXT BTN */
+.btn-next {
+  margin-top: 26px; width: 100%; background: var(--navy); color: var(--white);
+  border: none; border-radius: 50px; padding: 15px; font-family: 'DM Sans', sans-serif;
+  font-size: .88rem; letter-spacing: .06em; cursor: pointer;
+  transition: all .2s ease; opacity: .4; pointer-events: none;
+}
+.btn-next.on { opacity: 1; pointer-events: all; }
+.btn-next.on:hover { background: var(--rose); transform: translateY(-2px); box-shadow: 0 8px 22px rgba(184,126,114,.38); }
+
+/* FORM */
+.form-head { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.4rem, 4.5vw, 2rem); font-weight: 300; color: var(--deep); line-height: 1.3; margin-bottom: 8px; }
+.form-sub { font-size: .85rem; color: var(--mid); margin-bottom: 28px; line-height: 1.7; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); margin-bottom: 6px; }
+.field input {
+  width: 100%; background: var(--white); border: 1.5px solid rgba(184,126,114,.22);
+  border-radius: 12px; padding: 13px 17px; font-family: 'DM Sans', sans-serif;
+  font-size: .93rem; color: var(--text); outline: none; transition: border .2s;
+}
+.field input:focus { border-color: var(--blush); }
+.field input::placeholder { color: #ccc; }
+.consent-row { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 22px; }
+.consent-row input[type=checkbox] { accent-color: var(--rose); margin-top: 2px; flex-shrink: 0; }
+.consent-row span { font-size: .74rem; color: var(--mid); line-height: 1.6; }
+.btn-submit {
+  width: 100%; background: linear-gradient(135deg, var(--rose) 0%, var(--gold) 100%);
+  color: var(--white); border: none; border-radius: 50px; padding: 17px;
+  font-family: 'DM Sans', sans-serif; font-size: .93rem; font-weight: 500;
+  letter-spacing: .04em; cursor: pointer; transition: all .2s ease;
+  box-shadow: 0 6px 22px rgba(184,126,114,.35);
+}
+.btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(184,126,114,.45); }
+
+/* RESULT */
+.res-badge { display: inline-flex; align-items: center; gap: 8px; background: var(--warm); border: 1px solid rgba(184,126,114,.3); border-radius: 100px; padding: 7px 18px; font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--rose); margin-bottom: 18px; }
+.res-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.7rem, 5.5vw, 2.7rem); font-weight: 300; color: var(--deep); line-height: 1.18; margin-bottom: 14px; }
+.res-desc { font-size: .88rem; color: var(--mid); line-height: 1.8; margin-bottom: 26px; padding-left: 16px; border-left: 3px solid var(--blush); }
+.recs-card { background: var(--white); border-radius: 18px; border: 1px solid rgba(184,126,114,.14); padding: 22px; margin-bottom: 22px; }
+.recs-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--deep); margin-bottom: 14px; }
+.rec { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--warm); }
+.rec:last-child { border-bottom: none; }
+.rec-dot { width: 7px; height: 7px; background: var(--blush); border-radius: 50%; flex-shrink: 0; margin-top: 7px; }
+.rec p { font-size: .86rem; line-height: 1.65; color: var(--text); }
+.rec p strong { color: var(--rose); display: block; margin-bottom: 2px; }
+.offer-box { background: linear-gradient(140deg, var(--navy) 0%, #2C3E6A 100%); border-radius: 18px; padding: 28px 24px; text-align: center; color: var(--white); margin-bottom: 24px; }
+.offer-tag { font-size: .68rem; letter-spacing: .22em; text-transform: uppercase; color: var(--blush); margin-bottom: 8px; }
+.offer-box h2 { font-family: 'Cormorant Garamond', serif; font-size: 1.9rem; font-weight: 300; margin-bottom: 6px; }
+.offer-box p { font-size: .8rem; opacity: .65; margin-bottom: 18px; }
+.offer-code { display: inline-block; background: rgba(255,255,255,.1); border: 1px dashed rgba(255,255,255,.4); border-radius: 10px; padding: 10px 26px; font-size: 1.4rem; font-weight: 500; letter-spacing: .15em; margin-bottom: 18px; font-family: 'Cormorant Garamond', serif; }
+.btn-wa { display: block; background: #25D366; color: var(--white); border: none; border-radius: 50px; padding: 14px 24px; font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 500; cursor: pointer; text-decoration: none; transition: all .2s; }
+.btn-wa:hover { opacity: .9; transform: translateY(-2px); }
+.note { font-size: .76rem; color: var(--mid); text-align: center; line-height: 1.7; }
+.orn { text-align: center; color: var(--blush); letter-spacing: .5em; margin: 22px 0; opacity: .5; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">✦ &nbsp; Glow Studio &nbsp; ✦</div>
+    <h1>What is your skin<br/><em>actually craving?</em></h1>
+    <p>Answer 4 quick questions and get a personalised treatment plan — plus an exclusive offer for your first visit.</p>
+    <span class="chip">✨ 60 seconds · Free · No spam ever</span>
+  </header>
+
+  <div class="prog-wrap"><div class="prog-fill" id="pf"></div></div>
+  <div class="prog-label" id="pl">Question 1 of 4</div>
+
+  <!-- Q1 -->
+  <div class="screen active" id="s1">
+    <div class="q-tag">Question 01 / 04</div>
+    <div class="q-text">How does your skin feel by midday, without any products?</div>
+    <div class="opts" data-q="q1">
+      <div class="opt" data-v="dry"><span class="opt-icon">🏜️</span><div class="opt-body"><strong>Tight and flaky</strong><span>Feels like it's constantly thirsty</span></div></div>
+      <div class="opt" data-v="oily"><span class="opt-icon">✨</span><div class="opt-body"><strong>Shiny and greasy</strong><span>T-zone gets oily within hours</span></div></div>
+      <div class="opt" data-v="combo"><span class="opt-icon">🌗</span><div class="opt-body"><strong>Oily in some spots, dry in others</strong><span>The classic combination dilemma</span></div></div>
+      <div class="opt" data-v="sensitive"><span class="opt-icon">🌹</span><div class="opt-body"><strong>Reactive or redness-prone</strong><span>Products often sting or irritate</span></div></div>
+    </div>
+    <button class="btn-next" id="n1" onclick="next('s2',1)">Continue →</button>
+  </div>
+
+  <!-- Q2 -->
+  <div class="screen" id="s2">
+    <div class="q-tag">Question 02 / 04</div>
+    <div class="q-text">What is your biggest skin concern right now?</div>
+    <div class="opts" data-q="q2">
+      <div class="opt" data-v="dull"><span class="opt-icon">😶</span><div class="opt-body"><strong>Dullness & uneven tone</strong><span>Skin looks tired or pigmented</span></div></div>
+      <div class="opt" data-v="acne"><span class="opt-icon">😬</span><div class="opt-body"><strong>Breakouts & congestion</strong><span>Pimples, blackheads, clogged pores</span></div></div>
+      <div class="opt" data-v="aging"><span class="opt-icon">🕰️</span><div class="opt-body"><strong>Fine lines & loss of firmness</strong><span>Skin feels less bouncy than before</span></div></div>
+      <div class="opt" data-v="dehydration"><span class="opt-icon">💧</span><div class="opt-body"><strong>Dehydration & rough texture</strong><span>Looks good in the morning, flat by evening</span></div></div>
+    </div>
+    <button class="btn-next" id="n2" onclick="next('s3',2)">Continue →</button>
+  </div>
+
+  <!-- Q3 -->
+  <div class="screen" id="s3">
+    <div class="q-tag">Question 03 / 04</div>
+    <div class="q-text">When did you last have a professional facial?</div>
+    <div class="opts" data-q="q3">
+      <div class="opt" data-v="never"><span class="opt-icon">🙈</span><div class="opt-body"><strong>Never had one</strong><span>This would be my first time</span></div></div>
+      <div class="opt" data-v="old"><span class="opt-icon">📅</span><div class="opt-body"><strong>More than a year ago</strong><span>Due for a proper reset</span></div></div>
+      <div class="opt" data-v="few"><span class="opt-icon">🌿</span><div class="opt-body"><strong>A few months back</strong><span>Occasional visitor</span></div></div>
+      <div class="opt" data-v="regular"><span class="opt-icon">💆</span><div class="opt-body"><strong>Monthly or more</strong><span>Already a skincare devotee</span></div></div>
+    </div>
+    <button class="btn-next" id="n3" onclick="next('s4',3)">Continue →</button>
+  </div>
+
+  <!-- Q4 -->
+  <div class="screen" id="s4">
+    <div class="q-tag">Question 04 / 04</div>
+    <div class="q-text">What kind of experience are you hoping for?</div>
+    <div class="opts" data-q="q4">
+      <div class="opt" data-v="results"><span class="opt-icon">🎯</span><div class="opt-body"><strong>Visible results, fast</strong><span>I want to see a difference after one session</span></div></div>
+      <div class="opt" data-v="relax"><span class="opt-icon">🧘</span><div class="opt-body"><strong>Deep relaxation above all</strong><span>I'm stressed — I need to switch off</span></div></div>
+      <div class="opt" data-v="both"><span class="opt-icon">🌸</span><div class="opt-body"><strong>Both — results AND relaxation</strong><span>Why should I have to choose?</span></div></div>
+    </div>
+    <button class="btn-next" id="n4" onclick="next('sform',4)">See My Result →</button>
+  </div>
+
+  <!-- FORM -->
+  <div class="screen" id="sform">
+    <div class="form-head">Almost there — where should we send your results?</div>
+    <div class="form-sub">We'll send your personalised skin report to WhatsApp along with an exclusive first-visit offer. No spam — just one message from our team.</div>
+    <div class="field"><label>Your Name</label><input type="text" id="fn" placeholder="e.g. Priya"/></div>
+    <div class="field"><label>WhatsApp Number</label><input type="tel" id="fp" placeholder="+91 98765 43210"/></div>
+    <div class="field"><label>Email (optional)</label><input type="email" id="fe" placeholder="priya@example.com"/></div>
+    <div class="consent-row">
+      <input type="checkbox" id="fc"/>
+      <span>I'm okay with Glow Studio reaching out on WhatsApp with my results and a one-time offer. I can opt out anytime.</span>
+    </div>
+    <button class="btn-submit" onclick="submit()">✨ &nbsp; Reveal My Skin Report</button>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="sresult">
+    <div class="res-badge">✦ &nbsp; Your Personalised Skin Report</div>
+    <div class="res-title" id="rtitle"></div>
+    <div class="res-desc" id="rdesc"></div>
+    <div class="recs-card">
+      <h3>✦ &nbsp; What We Recommend for You</h3>
+      <div id="rlist"></div>
+    </div>
+    <div class="offer-box">
+      <div class="offer-tag">Exclusive First-Visit Offer</div>
+      <h2>20% Off Your First Treatment</h2>
+      <p>Valid for 14 days · Mention this code at the salon</p>
+      <div class="offer-code" id="ocode">GLOW20</div>
+      <br/>
+      <a class="btn-wa" id="walink" href="#" target="_blank">📲 &nbsp; Book via WhatsApp</a>
+    </div>
+    <div class="orn">✦ &nbsp; ✦ &nbsp; ✦</div>
+    <p class="note">Your report has been noted. A member of our team will reach out on WhatsApp shortly.<br/>We look forward to meeting you at Glow Studio.</p>
+  </div>
+</div>
+
+<script>
+const ans = {};
+let cur = 's1';
+
+document.querySelectorAll('.opts').forEach(g => {
+  g.querySelectorAll('.opt').forEach(o => {
+    o.addEventListener('click', () => {
+      g.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+      o.classList.add('sel');
+      ans[g.dataset.q] = o.dataset.v;
+      const btn = o.closest('.screen').querySelector('.btn-next');
+      if (btn) btn.classList.add('on');
+    });
+  });
+});
+
+function next(to, step) {
+  document.getElementById(cur).classList.remove('active');
+  const t = document.getElementById(to);
+  t.classList.remove('active');
+  void t.offsetWidth;
+  t.classList.add('active');
+  cur = to;
+  const pct = step >= 4 ? 100 : Math.round((step / 4) * 100);
+  document.getElementById('pf').style.width = pct + '%';
+  document.getElementById('pl').textContent = step < 4 ? `Question ${step + 1} of 4` : 'Almost done!';
+}
+
+const results = {
+  dull: {
+    title: 'Your skin is craving luminosity.',
+    desc: "Dullness is almost always dehydration and dead cell build-up working together. Your skin isn't tired — it just needs the right reset to bring its natural radiance back.",
+    recs: [
+      { t: 'Brightening Vitamin C Facial', d: 'Targets pigmentation and uneven tone, leaving skin visibly more radiant after just one session.' },
+      { t: 'Microdermabrasion Polish', d: 'Gently resurfaces to remove dead skin cells and reveal the fresh, luminous layer beneath.' },
+      { t: 'Hydra-Boost Infusion', d: 'Plumps and illuminates — perfect for skin that looks flat or tired by midday.' }
+    ]
+  },
+  acne: {
+    title: 'Your skin needs a deep clean reset.',
+    desc: "Congested skin is often over-cleansed and under-hydrated at the same time. The right treatment balances — not strips — which is why professional guidance makes all the difference.",
+    recs: [
+      { t: 'Deep Cleansing Purifying Facial', d: 'Gentle extractions and salicylic treatment to decongest pores without triggering more breakouts.' },
+      { t: 'LED Blue Light Therapy', d: 'Targets acne-causing bacteria and calms inflammation with zero downtime.' },
+      { t: 'Enzyme Exfoliation', d: 'Softer than acids, dissolves dead skin gently so it does not irritate already reactive skin.' }
+    ]
+  },
+  aging: {
+    title: 'Your skin is ready for a lift.',
+    desc: "Collagen loss starts earlier than most people realise, but targeted treatments genuinely reverse early signs. The fact that you are paying attention now puts you well ahead.",
+    recs: [
+      { t: 'Collagen-Boost Firming Facial', d: 'Peptide-rich formulations that visibly improve elasticity and firmness after one treatment.' },
+      { t: 'Gua Sha Lymphatic Massage', d: 'De-puffs, sculpts, and restores facial contour naturally — no needles, no downtime.' },
+      { t: 'Retinol Treatment Facial', d: 'Stimulates cell turnover for smoother, plumper skin that improves over time.' }
+    ]
+  },
+  dehydration: {
+    title: 'Your skin is thirsty — deeply.',
+    desc: "Dehydrated skin and dry skin are different things. Yours is losing water faster than it can retain it. A targeted moisture-barrier treatment is the fastest way to change how your skin feels and looks.",
+    recs: [
+      { t: 'Hydra Plump Facial', d: 'Hyaluronic acid layering that locks in moisture for up to 72 hours after a single session.' },
+      { t: 'Barrier Repair Mask', d: 'Ceramide-rich treatment that seals the skin and stops transepidermal water loss.' },
+      { t: 'Oxygen Infusion Glow', d: 'Instantly revives dehydrated skin with a visible, healthy glow boost.' }
+    ]
+  }
+};
+
+function submit() {
+  const name = document.getElementById('fn').value.trim();
+  const phone = document.getElementById('fp').value.trim();
+  if (!name || !phone) { alert('Please enter your name and WhatsApp number to get your results!'); return; }
+  if (!document.getElementById('fc').checked) { alert('Please check the consent box to continue.'); return; }
+
+  const r = results[ans.q2] || results['dull'];
+  document.getElementById('rtitle').textContent = r.title;
+  document.getElementById('rdesc').textContent = r.desc;
+
+  const list = document.getElementById('rlist');
+  list.innerHTML = r.recs.map(rec => `
+    <div class="rec">
+      <div class="rec-dot"></div>
+      <p><strong>${rec.t}</strong>${rec.d}</p>
+    </div>`).join('');
+
+  const code = 'GLOW' + name.substring(0, 2).toUpperCase() + '20';
+  document.getElementById('ocode').textContent = code;
+
+  const msg = encodeURIComponent(`Hi! I'm ${name} — I just took the Glow Studio skin quiz. My offer code is ${code}. I'd love to book my first appointment!`);
+  document.getElementById('walink').href = `https://wa.me/919876543210?text=${msg}`;
+
+  document.getElementById('pf').style.width = '100%';
+  document.getElementById('pl').textContent = 'Your report is ready ✦';
+
+  next('sresult', 4);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
